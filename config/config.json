@@ -1,0 +1,231 @@
+{
+ "project_name": "Probabilistic Short-Term Load Forecasting with Dilated Temporal Convolutional Networks and Conformal Calibration: Evidence from the Andhra Pradesh State Grid",
+ "dataset": {
+  "filename": "APSLDC_15min_Clean.xlsx",
+  "resolution_minutes": 15,
+  "timestamp_column": "Datetime",
+  "target_column": "Actual_MW",
+  "raw_target_column": "Actuals in MW",
+  "total_features": 26
+ },
+ "experimental_conditions": {
+  "C1": {
+   "description": "Short-context baseline: 1-step look-back (15 minutes), all 26 features",
+   "look_back": 1,
+   "horizon": 1,
+   "feature_count": 26,
+   "features": "all"
+  },
+  "C2": {
+   "description": "Full historical context: 48-step look-back (12 hours), all 26 features",
+   "look_back": 48,
+   "horizon": 1,
+   "feature_count": 26,
+   "features": "all"
+  },
+  "C3": {
+   "description": "Compact feature subset: 48-step look-back (12 hours), the ten features ranked highest by permutation importance of the DTAQ (C2) model on training windows (manuscript Table 3)",
+   "look_back": 48,
+   "horizon": 1,
+   "feature_count": 10,
+   "features": "top-10 of the strict-protocol DTAQ (C2) permutation ranking on training windows; written to results/c3_features.json by s06 (train_primary.py phase B)"
+  }
+ },
+ "quantiles": [
+  0.05,
+  0.1,
+  0.25,
+  0.5,
+  0.75,
+  0.9,
+  0.95
+ ],
+ "nominal_coverage_alpha": 0.1,
+ "nominal_prediction_interval": "90%",
+ "partition_fractions": {
+  "train": 0.64,
+  "development": 0.08,
+  "calibration": 0.08,
+  "test": 0.2
+ },
+ "partition_note": "Chronological split of the 146,062 windows by target time; see protocol and results/T01_partition_manifest.csv.",
+ "training": {
+  "batch_size": 256,
+  "seed": 42,
+  "optimizer": "Adam",
+  "initial_learning_rate": 0.001,
+  "learning_rate_schedule": "CosineDecayRestarts(first_decay_steps=10*steps_per_epoch, alpha=1e-5)",
+  "loss": "7-Quantile Average Pinball Loss",
+  "max_epochs": {
+   "LSTM_Q": 60,
+   "CNN_BiGRU_Q": 60,
+   "DTAQ": 60
+  },
+  "patience": {
+   "LSTM_Q": 15,
+   "CNN_BiGRU_Q": 15,
+   "DTAQ": 15
+  }
+ },
+ "architectures": {
+  "LSTM_Q": {
+   "layers": [
+    "InputLayer",
+    "LSTM(64)",
+    "Dropout(0.1)",
+    "Dense(32, relu)",
+    "NonCrossingQuantileHead(7)"
+   ],
+   "parameters": {
+    "C1": 25607,
+    "C2": 25607,
+    "C3": 21511
+   }
+  },
+  "CNN_BiGRU_Q": {
+   "layers": [
+    "InputLayer",
+    "Conv1D(64, k=3, pad=same, relu)",
+    "BatchNorm",
+    "Dropout(0.1)",
+    "Conv1D(64, k=3, pad=same, relu)",
+    "BatchNorm",
+    "Dropout(0.1)",
+    "Bidirectional(GRU(64))",
+    "Dropout(0.1)",
+    "Dense(32, relu)",
+    "NonCrossingQuantileHead(7)"
+   ],
+   "parameters": {
+    "C1": 72199,
+    "C2": 72199,
+    "C3": 69127
+   }
+  },
+  "DTAQ": {
+   "receptive_field_steps": 125,
+   "tcn_filters": 64,
+   "kernel_size": 3,
+   "dilations": [
+    1,
+    2,
+    4,
+    8,
+    16
+   ],
+   "attention_mechanism": "Bahdanau Temporal Attention (units=32)",
+   "projection_units": 64,
+   "dropout": 0.1,
+   "output_head": "NonCrossingQuantileHead(7)",
+   "parameters": {
+    "C1": 127207,
+    "C2": 127207,
+    "C3": 123111
+   }
+  }
+ },
+ "manuscript_reference_results": {
+  "C1_LSTM_Q": {
+   "RMSE": 216.93,
+   "MAE": 108.92,
+   "MAPE": 1.2366,
+   "R2": 0.9747,
+   "PICP_raw": 0.9037,
+   "PICP_cqr": 0.9163,
+   "q_hat": 10.9
+  },
+  "C1_CNN_BiGRU_Q": {
+   "RMSE": 216.13,
+   "MAE": 106.81,
+   "MAPE": 1.206,
+   "R2": 0.9749,
+   "PICP_raw": 0.9324,
+   "PICP_cqr": 0.9235,
+   "q_hat": -12.78
+  },
+  "C1_DTAQ": {
+   "RMSE": 207.24,
+   "MAE": 101.79,
+   "MAPE": 1.1655,
+   "R2": 0.9769,
+   "PICP_raw": 0.8884,
+   "PICP_cqr": 0.9027,
+   "q_hat": 12.63
+  },
+  "C2_LSTM_Q": {
+   "RMSE": 195.64,
+   "MAE": 103.99,
+   "MAPE": 1.1942,
+   "R2": 0.9794,
+   "PICP_raw": 0.8316,
+   "PICP_cqr": 0.8751,
+   "q_hat": 19.56
+  },
+  "C2_CNN_BiGRU_Q": {
+   "RMSE": 205.09,
+   "MAE": 109.48,
+   "MAPE": 1.2414,
+   "R2": 0.9774,
+   "PICP_raw": 0.9341,
+   "PICP_cqr": 0.9184,
+   "q_hat": -17.84
+  },
+  "C2_DTAQ": {
+   "RMSE": 176.04,
+   "MAE": 79.14,
+   "MAPE": 0.9186,
+   "R2": 0.9833,
+   "PICP_raw": 0.8921,
+   "PICP_cqr": 0.912,
+   "q_hat": 12.33
+  },
+  "C3_LSTM_Q": {
+   "RMSE": 194.32,
+   "MAE": 101.27,
+   "MAPE": 1.1585,
+   "R2": 0.9797,
+   "PICP_raw": 0.863,
+   "PICP_cqr": 0.8879,
+   "q_hat": 11.38
+  },
+  "C3_CNN_BiGRU_Q": {
+   "RMSE": 181.39,
+   "MAE": 88.26,
+   "MAPE": 1.0144,
+   "R2": 0.9823,
+   "PICP_raw": 0.9242,
+   "PICP_cqr": 0.9193,
+   "q_hat": -4.9
+  },
+  "C3_DTAQ": {
+   "RMSE": 173.02,
+   "MAE": 75.02,
+   "MAPE": 0.8701,
+   "R2": 0.9839,
+   "PICP_raw": 0.9242,
+   "PICP_cqr": 0.9106,
+   "q_hat": -10.27
+  }
+ },
+ "protocol": {
+  "name": "strict (primary)",
+  "scaler": "StandardScaler fitted on training rows only",
+  "windows": {
+   "train": 93480,
+   "development": 11685,
+   "calibration": 11685,
+   "test": 29212
+  },
+  "target_timestamps": "identical for C1, C2 and C3 (targets start at row 48)",
+  "early_stopping": "development block only",
+  "cqr_calibration": "calibration block only (31 Mar 2024 23:45 - 31 Jul 2024 16:45)",
+  "test": "31 Jul 2024 17:00 - 31 May 2025 23:45"
+ },
+ "feature_encoding": {
+  "precip_binary": "1 if the hourly precipitation amount > 0",
+  "is_holiday": "1 if holiday_status == 'PUBLIC HOLIDAY'",
+  "conditions_enc": "0 Clear, 1 Partially cloudy, 2 Overcast, 3 Rain+Partially cloudy, 4 Rain+Overcast, 5 Rain (unknown -> 2)",
+  "icon_enc": "0 clear-day/night, 1 partly-cloudy, 2 cloudy, 3 fog/wind, 4 rain (unknown -> 2)",
+  "dow_sin_cos": "sin/cos of 2*pi*dow/7, Monday=0"
+ }
+}
