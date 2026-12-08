@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Raw / licensed data must never be committed (APSLDC terms, Visual Crossing licence)
+*.xlsx
+*.xls
+APSLDC_15min_Clean*

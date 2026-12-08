@@ -18,7 +18,7 @@ This repository provides the complete, self-contained implementation of the **DT
 * **Dilated Temporal Convolutional Network (TCN):** 5-block causal residual TCN with exponential dilations $d \in \{1, 2, 4, 8, 16\}$, kernel size $k=3$, achieving a theoretical receptive field of 125 steps (capped at 48 historical steps = 12 hours).
 * **Bahdanau Temporal Attention:** Context-aware temporal pooling over TCN hidden states to focus on critical load transitions.
 * **Non-crossing Quantile Head (`NonCrossingQuantileHead`):** Strict structural guarantee preventing quantile crossing across all 7 nominal quantiles $\tau \in \{0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95\}$ via cumulative softplus increments.
-* **Post-hoc Conformalized Quantile Regression (CQR):** Finite-sample coverage calibration on a CQR calibration on the validation partition, which was also used for early stopping.
+* **Post-hoc Conformalized Quantile Regression (CQR):** Finite-sample coverage calibration on a separate chronological calibration block (not used for training, scaling or early stopping).
 ---
 
 ## 2. Experimental Conditions (C1, C2, C3)
@@ -32,24 +32,24 @@ The experimental evaluation is structured into three distinct configurations:
 | **C3** | 48 steps | 12 hours | 10 features | Compact feature subset selected via permutation feature importance |
 
 ### C3 Feature Subsets
-As reported in Table 3 of `Manuscript`, training-window permutation importance yields the following Top-10 ranking ($\Delta\text{RMSE}$ in MW):
-  1. `Actual_MW` ($1799.71$)
-  2. `hour` ($20.29$)
-  3. `solarenergy` ($8.90$)
-  4. `solarradiation` ($8.28$)
-  5. `uvindex` ($5.44$)
-  6. `windspeed` ($3.90$)
-  7. `feelslike` ($2.82$)
-  8. `TEMP` ($2.55$)
-  9. `sealevelpressure` ($2.01$)
-  10. `icon_enc` ($1.90$)
+As reported in Table 3 of the manuscript, permutation importance of the strict-protocol DTAQ (C2) model on training windows (2,000 windows, 10 repeats) yields the following top-10 ranking ($\Delta\text{RMSE}$ in MW); the list is written to `results/c3_features.json` and used for all C3 models:
+  1. `Actual_MW` ($1722.99$)
+  2. `hour` ($25.57$)
+  3. `solarenergy` ($7.02$)
+  4. `solarradiation` ($5.42$)
+  5. `uvindex` ($4.73$)
+  6. `precipprob` ($4.07$)
+  7. `humidity` ($4.05$)
+  8. `TEMP` ($3.40$)
+  9. `dew` ($2.86$)
+  10. `precip_binary` ($2.65$)
 
 ---
 
 ## 3. Repository Structure
 
 ```
-https://github.com/241rcs0005santhosh/Probabilistic-STLF-AP-Grid.git
+Probabilistic-STLF-APGrid/
 ├── README.md                           # Master documentation & reproduction manual
 ├── requirements.txt                    # Python package dependencies
 ├── .gitignore                          # Exclusion rules for raw datasets and cache
@@ -81,7 +81,7 @@ https://github.com/241rcs0005santhosh/Probabilistic-STLF-AP-Grid.git
 │   ├── s09_component_ablation.py       # Step 8: Component ablation (Table 4)
 │   ├── s10_manuscript_outputs.py       # Step 9: Manuscript Tables 1-7 and Figures 1, 6, 7
 │   └── export_predictions.py           # Timestamp-level predictions
-└── results/                            # Generated output directory
+└── results/                            # Final results (see results/README.md)
 ---
 
 ## 4. Installation & Environment Setup
@@ -95,8 +95,8 @@ https://github.com/241rcs0005santhosh/Probabilistic-STLF-AP-Grid.git
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/241rcs0005santhosh/Probabilistic-STLF-AP-Grid.git
-cd Probabilistic-STLF-AP-Grid
+git clone https://github.com/241rcs0005santhosh/Probabilistic-STLF-APGrid.git
+cd Probabilistic-STLF-APGrid
 
 # 2. Create virtual environment
 python -m venv venv
@@ -173,7 +173,7 @@ python run_all.py --quick
 
 ### Option B: Step-by-Step Execution
 
-#### Step 1: Reproduction Verification Against Manuscript Benchmarks
+#### Step 1: Inference from Checkpoints and Parameter Check
 Loads all 9 checkpoints, performs quantile inference on calibration and test sets, computes $q_{\text{hat}}$ and writes the primary results table:
 ```bash
 python src/s01_primary_inference.py
@@ -238,7 +238,7 @@ Hyperparameters: batch 256; cosine decay restarts (1e-3 to 1e-5); 7-quantile pin
 
 ## 8. Results
 
-`results/primary_results.csv` and `results/m00_primary_results.csv` hold the primary-protocol metrics (RMSE, MAE, MAPE, R2, PICP raw/CQR, q-hat, parameters) for all nine models.
+`results/` holds the outputs reported in the manuscript (see `results/README.md`). `results/results/primary_results.csv` and `results/results/m00_primary_results.csv` hold the primary-protocol metrics (RMSE, MAE, MAPE, R2, PICP raw/CQR, q-hat, parameters) for all nine models. All results are single-seed (seed 42).
 
 ---
 

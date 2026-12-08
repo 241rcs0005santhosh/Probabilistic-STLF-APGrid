@@ -6,7 +6,7 @@ Usage:
         P3_CKPT   -- directory containing the 9 .keras checkpoint files
         P3_WORK   -- output directory (results, cache, figures, tables)
         P3_QUICK  -- set to "1" for a fast smoke-test (2 epochs, seed 42 only)
-        P3_SEEDS  -- comma-separated seeds, default "42,43,44"
+        P3_SEEDS  -- not used by the primary protocol (all results use seed 42)
 """
 
 import os
