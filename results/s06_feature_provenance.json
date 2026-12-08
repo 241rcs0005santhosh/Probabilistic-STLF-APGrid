@@ -1,0 +1,27 @@
+{
+ "top10_train": [
+  "Actual_MW",
+  "hour",
+  "solarenergy",
+  "solarradiation",
+  "uvindex",
+  "precipprob",
+  "humidity",
+  "TEMP",
+  "dew",
+  "precip_binary"
+ ],
+ "top10_test": [
+  "Actual_MW",
+  "hour",
+  "solarradiation",
+  "solarenergy",
+  "uvindex",
+  "TEMP",
+  "precipprob",
+  "dew",
+  "precip_binary",
+  "feelslike"
+ ],
+ "jaccard_train_test": 0.8181818181818182
+}

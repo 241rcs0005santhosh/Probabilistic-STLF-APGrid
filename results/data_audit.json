@@ -1,0 +1,20 @@
+{
+  "rows": 146110,
+  "first": "2021-04-01 00:00:00",
+  "last": "2025-05-31 23:45:00",
+  "expected_rows_on_15min_grid": 146112,
+  "missing_timestamps": 2,
+  "duplicate_timestamps": 0,
+  "non_15min_steps": 2,
+  "sorted_unique_index": true,
+  "missing_examples": [
+    "2021-08-27 00:00:00",
+    "2021-08-27 12:00:00"
+  ],
+  "flat_runs_ge8": 279,
+  "flat_steps_total": 3103,
+  "longest_flat_run_steps": 193,
+  "points_below_50pct_of_local_median": 21,
+  "min_MW": 264.0,
+  "max_MW": 15306.0
+}

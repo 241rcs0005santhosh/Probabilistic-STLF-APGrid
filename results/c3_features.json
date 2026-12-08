@@ -1,0 +1,15 @@
+{
+ "c3_features": [
+  "Actual_MW",
+  "hour",
+  "solarenergy",
+  "solarradiation",
+  "uvindex",
+  "precipprob",
+  "humidity",
+  "TEMP",
+  "dew",
+  "precip_binary"
+ ],
+ "note": "Ten highest-ranked features of the strict-protocol C2 DTAQ model, permutation importance on training windows (s06)."
+}
